@@ -17,6 +17,7 @@ import { getMetrics } from "./tools/getMetrics.js";
 import { getMonitor } from "./tools/getMonitor.js";
 import { getMonitors } from "./tools/getMonitors.js";
 import { searchLogs } from "./tools/searchLogs.js";
+import { searchTraces } from "./tools/searchTraces.js";
 
 // Parse command line arguments
 const argv = minimist(process.argv.slice(2));
@@ -75,6 +76,7 @@ getEvents.initialize();
 getIncidents.initialize();
 searchLogs.initialize();
 aggregateLogs.initialize();
+searchTraces.initialize();
 
 // Set up MCP server
 const server = new McpServer({
@@ -284,6 +286,34 @@ server.tool(
   },
   async (args) => {
     const result = await aggregateLogs.execute(args);
+    return {
+      content: [{ type: "text", text: JSON.stringify(result) }]
+    };
+  }
+);
+
+server.tool(
+  "search-traces",
+  "Search APM traces in Datadog with filtering options. Use filter.query for search terms (e.g., 'service:web-app resource_name:GET*'), from/to for time ranges (e.g., 'now-15m', 'now'). Essential for investigating application performance and request flows.",
+  {
+    filter: z
+      .object({
+        query: z.string().optional(),
+        from: z.string().optional(),
+        to: z.string().optional()
+      })
+      .optional(),
+    sort: z.string().optional(),
+    page: z
+      .object({
+        limit: z.number().optional(),
+        cursor: z.string().optional()
+      })
+      .optional(),
+    limit: z.number().optional()
+  },
+  async (args) => {
+    const result = await searchTraces.execute(args);
     return {
       content: [{ type: "text", text: JSON.stringify(result) }]
     };

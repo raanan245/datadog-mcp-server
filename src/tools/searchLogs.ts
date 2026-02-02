@@ -43,13 +43,14 @@ export const searchLogs = {
   execute: async (params: SearchLogsParams) => {
     try {
       const {
-        apiKey = process.env.DD_API_KEY,
-        appKey = process.env.DD_APP_KEY,
         filter,
         sort,
         page,
         limit
       } = params;
+
+      const apiKey = process.env.DD_API_KEY;
+      const appKey = process.env.DD_APP_KEY;
 
       if (!apiKey || !appKey) {
         throw new Error("API Key and App Key are required");
@@ -65,10 +66,9 @@ export const searchLogs = {
         page: page
       };
 
-      // Use DD_LOGS_SITE environment variable instead of DD_SITE
-      const apiUrl = `https://${
-        process.env.DD_LOGS_SITE || "datadoghq.com"
-      }/api/v2/logs/events/search`;
+      // Use DD_LOGS_SITE environment variable, fallback to DD_SITE
+      const site = process.env.DD_LOGS_SITE || process.env.DD_SITE || "datadoghq.com";
+      const apiUrl = `https://api.${site}/api/v2/logs/events/search`;
 
       const headers = {
         "Content-Type": "application/json",
